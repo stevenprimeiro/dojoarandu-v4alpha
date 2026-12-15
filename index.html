@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="4.0.3" data-codename="">
+<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="4.0.4" data-codename="">
 <head>
 <!-- Prévia isolada: dados temporários, sem acesso à rede ou ao armazenamento real. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; form-action 'none'">
@@ -21,7 +21,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arandu v4.0.3 · Sistema do Dojo</title>
+<title>Arandu v4.0.4 · Sistema do Dojo</title>
 <meta name="description" content="Arandu — gestão de dojo de jiu-jitsu: alunos, chamada, frequência, caixa e relatórios com retenção, coortes e projeção.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -4635,9 +4635,27 @@ dialog.sheet.tatame-dlg{
 </style>
 </head>
 <body>
-<div style="position:fixed;z-index:2147483647;right:8px;bottom:8px;padding:5px 9px;border-radius:6px;background:#202631;color:white;font:600 11px system-ui;pointer-events:none">PRÉVIA v4alpha · dados temporários</div>
+<div id="previewMotionStatus" role="status" aria-live="polite" style="position:fixed;z-index:2147483647;right:8px;bottom:8px;padding:5px 9px;border-radius:6px;background:#202631;color:white;font:600 11px system-ui;pointer-events:none">PRÉVIA v4alpha · verificando movimento…</div>
+<script>
+(function () {
+  const badge = document.getElementById('previewMotionStatus');
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const update = () => {
+    const reduced = preference.matches;
+    badge.textContent = reduced
+      ? 'PRÉVIA v4alpha · reduzir movimento: ativo (sem rolagem)'
+      : 'PRÉVIA v4alpha · odômetro habilitado (~2 s)';
+    badge.title = reduced
+      ? 'A preferência de acessibilidade do navegador desativa a rolagem dos números.'
+      : 'A preferência do navegador permite a animação do odômetro.';
+  };
+  update();
+  if (preference.addEventListener) preference.addEventListener('change', update);
+  else if (preference.addListener) preference.addListener(update);
+})();
+</script>
 <a class="skip" href="#pageHost">Ir para o conteúdo</a>
-<!-- Arandu v4.0.3 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
+<!-- Arandu v4.0.4 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
 <div id="app">
   <main class="main" aria-busy="true">
     <h1 class="sr-only">Arandu — sistema do dojo</h1>
@@ -6808,7 +6826,7 @@ function tabComprovantes(m) {
    No modo conectado, `db` é substituído pela base do Supabase
    e o motor continua o mesmo (só lê `db`).
    ============================================================ */
-const APP = { version: '4.0.3' };
+const APP = { version: '4.0.4' };
 
 /* ---------- utilidades ---------- */
 const pad = (n, l = 2) => String(n).padStart(l, '0');
