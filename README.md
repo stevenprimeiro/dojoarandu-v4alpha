@@ -1,1 +1,12 @@
-# dojoarandu-v4alpha
+# Arandu v4alpha — prévia isolada
+
+Esta publicação é uma demonstração estática do Arandu **v3.3.92**. Ela foi preparada para ficar separada do aplicativo publicado em `dojoarandu/`.
+
+## Limites da demonstração
+
+- Os dados ficam apenas em memória e são apagados ao recarregar a página.
+- O armazenamento do navegador é substituído nesta página por armazenamento temporário; a prévia não deve gravar no `localStorage` real.
+- A Content Security Policy bloqueia conexões de rede (`connect-src 'none'`) e workers. Recursos que dependem de Supabase ou de outros serviços não funcionam.
+- Não use esta prévia para dados reais nem como substituta da instalação oficial.
+
+A publicação usa `index.html` e `assets/` na raiz para o GitHub Pages.
