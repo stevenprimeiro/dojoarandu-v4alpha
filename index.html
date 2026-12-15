@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="3.3.92" data-codename="">
+<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="4.0.1" data-codename="">
 <head>
 <!-- Prévia isolada: dados temporários, sem acesso à rede ou ao armazenamento real. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; form-action 'none'">
@@ -21,7 +21,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arandu v3.3.92 · Sistema do Dojo</title>
+<title>Arandu v4.0.1 · Sistema do Dojo</title>
 <meta name="description" content="Arandu — gestão de dojo de jiu-jitsu: alunos, chamada, frequência, caixa e relatórios com retenção, coortes e projeção.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -4636,7 +4636,7 @@ dialog.sheet.tatame-dlg{
 <body>
 <div style="position:fixed;z-index:2147483647;right:8px;bottom:8px;padding:5px 9px;border-radius:6px;background:#202631;color:white;font:600 11px system-ui;pointer-events:none">PRÉVIA v4alpha · dados temporários</div>
 <a class="skip" href="#pageHost">Ir para o conteúdo</a>
-<!-- Arandu v3.3.92 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
+<!-- Arandu v4.0.1 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
 <div id="app">
   <main class="main" aria-busy="true">
     <h1 class="sr-only">Arandu — sistema do dojo</h1>
@@ -6807,7 +6807,7 @@ function tabComprovantes(m) {
    No modo conectado, `db` é substituído pela base do Supabase
    e o motor continua o mesmo (só lê `db`).
    ============================================================ */
-const APP = { version: '3.3.92' };
+const APP = { version: '4.0.1' };
 
 /* ---------- utilidades ---------- */
 const pad = (n, l = 2) => String(n).padStart(l, '0');
@@ -13239,8 +13239,8 @@ const PAGE_FN = {
   financeiro: viewFinanceiro, relatorios: viewRelatorios, ajustes: viewAjustes
 };
 
-let rcUltimaPagina = null;   /* última página desenhada: o contador rola de 0 quando muda */
-function renderPage(preserveFocus = true) {
+let rcUltimaPagina = null;   /* última página desenhada: o contador reinicia ao navegar */
+function renderPage(preserveFocus = true, animarContadores = false) {
   const host = document.getElementById('pageHost');
   if (!host) return;
   /* a tela pode estar aberta desde ontem: antes de desenhar, confere o dia.
@@ -13258,11 +13258,12 @@ function renderPage(preserveFocus = true) {
   if (typeof podeVer === 'function' && !podeVer(UI.page)) UI.page = 'hoje';
   const fn = PAGE_FN[UI.page] || viewHoje;
   host.innerHTML = fn();
-  /* contador rolante dos indicadores: página nova → rola de 0 até o valor;
-     mesma página com valor novo → rola do valor anterior (ver RC) */
+  /* contador rolante: navegação explícita sempre abre a página de novo,
+     inclusive quando a pessoa seleciona a página que já está ativa. Redesenhos
+     internos (filtro, aba, salvamento) preservam o valor/rolagem atual. */
   if (typeof RC !== 'undefined' && typeof RC.animarTodos === 'function') {
     const paginaAtual = String(UI.page || '');
-    const paginaAbriu = paginaAtual !== rcUltimaPagina;
+    const paginaAbriu = animarContadores || paginaAtual !== rcUltimaPagina;
     rcUltimaPagina = paginaAtual;
     RC.animarTodos(host, paginaAbriu);
   }
@@ -13356,7 +13357,7 @@ function go(page, opts = {}) {
   if (opts.date) UI.filters.freqDate = opts.date;
   if (location.hash !== '#' + page) history.pushState(null, '', '#' + page);
   closeSheet();
-  renderPage();
+  renderPage(true, true);
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   /* o foco vai para a página só quando ninguém está digitando: roubar o foco
      com a ficha aberta deixava o campo surdo no celular */
@@ -15547,7 +15548,7 @@ function registrarEventos() {
 
   window.addEventListener('popstate', () => {
     const p = location.hash.replace('#', '');
-    if (PAGE_FN[p]) { UI.page = p; renderPage(); }
+    if (PAGE_FN[p]) { UI.page = p; renderPage(true, true); }
   });
 
   /* o escuro é o padrão do app (o claro continua disponível em Ajustes) */
