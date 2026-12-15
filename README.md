@@ -1,8 +1,8 @@
 # Arandu v4alpha — prévia isolada
 
-Esta publicação é uma demonstração estática do Arandu **v4.0.2**. Ela foi preparada para ficar separada do aplicativo publicado em `dojoarandu/`.
+Esta publicação é uma demonstração estática do Arandu **v4.0.3**. Ela foi preparada para ficar separada do aplicativo publicado em `dojoarandu/`.
 
-Os indicadores numéricos rolam ao abrir uma página, inclusive ao selecioná-la novamente. Alterar filtros, abas ou dados não reinicia a animação.
+Os indicadores numéricos rolam ao abrir uma página, inclusive ao selecioná-la novamente. A rolagem dura aproximadamente 2 s; “reduzir movimento” mostra o valor diretamente. Alterar filtros, abas ou dados não reinicia a animação.
 
 ## Limites da demonstração
 
