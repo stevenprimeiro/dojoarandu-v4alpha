@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="4.0.4" data-codename="">
+<html lang="pt-BR" data-theme="dark" data-family="neon" data-palette="verde" data-version="4.0.5" data-codename="">
 <head>
 <!-- Prévia isolada: dados temporários, sem acesso à rede ou ao armazenamento real. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; form-action 'none'">
@@ -21,7 +21,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arandu v4.0.4 · Sistema do Dojo</title>
+<title>Arandu v4.0.5 · Sistema do Dojo</title>
 <meta name="description" content="Arandu — gestão de dojo de jiu-jitsu: alunos, chamada, frequência, caixa e relatórios com retenção, coortes e projeção.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1003,10 +1003,9 @@ select.input{ appearance: none; background-image: none; padding-right: 30px; cur
 .kpi-value small{ font-size: 13px; color: var(--ink-3); font-family: var(--font-ui); font-weight: 600; letter-spacing: 0; }
 /* ---------- contador rolante dos indicadores (RollingCounter) ----------
    O componente do Superdesign (React + Framer Motion) reescrito em CSS/JS
-   puro, sem dependência: cada dígito é uma janela de uma linha com a fita
-   0–9 repetida três vezes (posição sempre no miolo da fita, entre as
-   células 5 e 25 — a rolagem nunca toca a borda). A fita desliza pela
-   variável --y (em células). O véu em cima e embaixo é o gradiente do
+   puro, sem dependência: cada dígito é uma janela de uma linha com 30 células
+   reais (0–9 repetido três vezes; destino no miolo, entre 5 e 25, sem tocar
+   as bordas). A fita desliza pela variável --y (em células). O véu em cima e embaixo é o gradiente do
    odômetro original, partindo da cor do cartão (--surface) — vale nos dois
    temas. A janela é uma camada absoluta com overflow:hidden; o texto em
    fluxo (.rc-anc, invisível) é quem dá a linha de base, senão o inline-block
@@ -1037,13 +1036,10 @@ select.input{ appearance: none; background-image: none; padding-right: 30px; cur
 }
 .rc-s{ display: block; will-change: transform; transform: translateY(var(--rc-offset, calc(var(--y, 0) * var(--rc-lh) * -1em))); }
 .rc-s i{
-  display: block; font-style: normal; text-align: center;
-  width: 1ch; white-space: normal; word-break: break-all;
-  height: var(--rc-step); line-height: var(--rc-lh);
+  display: block; width: 1ch; height: var(--rc-step); line-height: var(--rc-lh);
+  font-style: normal; text-align: center; user-select: none;
 }
-/* 0–9 três vezes, escrita pelo CSS: a fita é só desenho — não entra em
-   copiar/colar, no innerText, na impressão nem no leitor de tela */
-.rc-s i::before{ content: "012345678901234567890123456789"; }
+/* A fita usa células reais, mas fica fora da árvore acessível e da seleção. */
 .rc-d::before, .rc-d::after{
   content: ""; position: absolute; left: 0; right: 0; height: .24em;
   pointer-events: none; z-index: 2; user-select: none;
@@ -4655,7 +4651,7 @@ dialog.sheet.tatame-dlg{
 })();
 </script>
 <a class="skip" href="#pageHost">Ir para o conteúdo</a>
-<!-- Arandu v4.0.4 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
+<!-- Arandu v4.0.5 "" · build 2026-12-15 · arquivo único, sem dependências externas -->
 <div id="app">
   <main class="main" aria-busy="true">
     <h1 class="sr-only">Arandu — sistema do dojo</h1>
@@ -6826,7 +6822,7 @@ function tabComprovantes(m) {
    No modo conectado, `db` é substituído pela base do Supabase
    e o motor continua o mesmo (só lê `db`).
    ============================================================ */
-const APP = { version: '4.0.4' };
+const APP = { version: '4.0.5' };
 
 /* ---------- utilidades ---------- */
 const pad = (n, l = 2) => String(n).padStart(l, '0');
@@ -8311,11 +8307,10 @@ const etiquetaCategoria = (s) => {
 /* ============================================================
    CONTADOR ROLANTE (RollingCounter) · estilo Superdesign, sem dependência
    Um texto já formatado ("R$ 1.234", "87,5%", "12") vira janelas de
-   dígito; cada janela tem a fita 0–9 repetida três vezes (o dígito d mora
-   na célula do meio, 10+d, então a volta 9→0 nunca tem emenda). A fita é
-   desenhada pelo CSS (.rc-s i::before) e rola até o dígito certo com a mola de
-   origem (Framer Motion: damping 20, stiffness 100, mass 1 → ω = 10
-   rad/s, ζ = 1). A solução da mola crítica é usada em forma fechada,
+   dígito; cada janela tem 30 células reais (0–9 repetido três vezes; o
+   dígito d mora na célula do meio, 10+d, então 9→0 não tem emenda). O JS
+   desloca as células em pixels com uma mola crítica (ω = 5 rad/s). A solução
+   da mola é usada em forma fechada,
    y(t) = alvo + (A + B·t)·e^(−ω·t), o que dá o mesmo resultado em
    qualquer taxa de quadros — e nada de subpassos.
    "R$", ponto, vírgula e "%" ficam parados. O texto soletrado mora num
@@ -8335,6 +8330,7 @@ const RC = (() => {
   const OMEGA = 5;                 /* mola crítica desacelerada: cerca de 2 s por abertura */
   const VAZIO = /^\s*[—–-]\s*$/;   /* travessão puro é "sem dado", não é número */
   const DATA = /^\s*\d{2}\/\d{2}/; /* data dd/mm fica como texto, não vira odômetro */
+  const FITA = [...'0123456789'.repeat(3)].map(d => `<i>${d}</i>`).join('');
   const memoria = new Map();       /* chave do cartão -> { alvo, ys[] } */
   const emVoo = new WeakMap();     /* nó .rc -> { fitas[], chave } */
   let rodando = 0;
@@ -8356,7 +8352,7 @@ const RC = (() => {
     for (const ch of g) {
       if (ch >= '0' && ch <= '9') {
         html += `<span class="rc-d" aria-hidden="true"><span class="rc-anc">0</span>` +
-          `<span class="rc-jan"><span class="rc-s" style="--y:${BASE + Number(ch)}"><i></i></span></span></span>`;
+          `<span class="rc-jan"><span class="rc-s" style="--y:${BASE + Number(ch)}">${FITA}</span></span></span>`;
         n++;
       } else {
         html += `<span class="rc-k">${esc(ch)}</span>`;
